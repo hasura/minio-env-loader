@@ -1,0 +1,12 @@
+ARG MINIO_VERSION=RELEASE.2024-01-18T22-51-28Z
+FROM us-docker.pkg.dev/hasura-ddn/ddn/lux-env-loader-entrypoint:20250508.rc1 AS utilsource
+
+FROM minio/minio:${MINIO_VERSION}
+
+# Copy env-loader utilities from utilsource
+COPY --from=utilsource /usr/local/bin/docker-entrypoint.sh /usr/local/bin/env-loader-entrypoint.sh
+COPY --from=utilsource /app/jq /usr/local/bin/jq
+COPY --from=utilsource /usr/local/bin/inotifywait /usr/local/bin/inotifywait
+
+# Wrap the minio entrypoint
+ENTRYPOINT ["/usr/local/bin/env-loader-entrypoint.sh", "minio"]
